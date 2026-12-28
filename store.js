@@ -1,4 +1,4 @@
-// Saving. Everything a person types stays in their own browser; nothing is sent anywhere.
+// Saving. Everything a person types stays in their own browser. If they sign in, sync.js also keeps an encrypted copy online.
 // Docs: profile, goals, money, content, vision, jar, letters, kitchen, trips, home, library, and one m-YYYY-MM per month.
 const S = {}, KEY = 'planner27', BKEY = 'planner27backup';
 let mode = 'wait', flushT = 0, waiting = false;
@@ -13,7 +13,7 @@ function put(id, patch) {
 function saved(c, t) { const e = document.getElementById('saved'); if (e) { e.className = c; e.textContent = t; } }
 function flush() {
   clearTimeout(flushT); if (demo) { waiting = false; saved('', 'Sample planner'); return; } if (!waiting) return;
-  try { localStorage.setItem(KEY, JSON.stringify(S)); waiting = false; saved('', 'Saved in this browser'); touched(); }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); waiting = false; if (S.profile?.setup) markMine(); if (syncOn()) { if (!syBusy) saved('busy', 'Saved. Syncing soon'); syncSoon(); } else saved('', 'Saved in this browser'); touched(); }
   catch { saved('bad', 'Not saved. This browser is out of space'); }
 }
 addEventListener('pagehide', flush); addEventListener('visibilitychange', () => document.hidden && flush());
@@ -36,7 +36,7 @@ const DAY = 864e5;
 const safeText = () => !safe.at ? 'No backup yet' : (d => d < 1 ? 'Backed up today' : d < 2 ? 'Backed up yesterday' : `Backed up ${Math.floor(d)} days ago`)((new Date().setHours(23, 59, 59, 999) - safe.at) / DAY);
 // Remind after the first day of use or 30 changes, then weekly, and only if something changed since the last backup.
 const safeDue = () => !demo && !!safe.since && Date.now() > (safe.later || 0) && (safe.at ? Date.now() - safe.at > 7 * DAY : Date.now() - safe.since > DAY || safe.n >= 30);
-const safeBar = () => safeDue() ? `<div class="banner safe" role="status"><span><b>${safe.at ? 'Time for a fresh backup' : 'Keep your planner safe'}</b>Your planner lives only in this browser. Save a backup file so you can always get it back.</span><span class="row">${btn('backup', '', ic('save') + 'Back up now')}${btn('safelater', '', 'Tomorrow', 'btn alt')}</span></div>` : '';
+const safeBar = () => safeDue() ? `<div class="banner safe" role="status"><span><b>${safe.at ? 'Time for a fresh backup' : 'Keep your planner safe'}</b>${syncOn() ? 'Syncing copies deletions too.' : 'Your planner lives only in this browser.'} Save a backup file so you can always get it back.</span><span class="row">${btn('backup', '', ic('save') + 'Back up now')}${btn('safelater', '', 'Tomorrow', 'btn alt')}</span></div>` : '';
 async function makeBackup() {
   flush(); const name = `planner-2027-backup-${today()}.json`, text = JSON.stringify({ planner: 1, data: S }), f = new File([text], name, { type: 'application/json' });
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; } }

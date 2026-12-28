@@ -2,6 +2,13 @@
 // It is built around today's date, so it always looks like someone is using it right now.
 let demo = false;
 const asked = () => new URLSearchParams(location.search).has('sample');
+// Selling: with a shop address on the page, new visitors get only the sample. Anyone who already has a planner on this
+// device, or who has signed in here before, keeps the full one.
+const BUY = document.querySelector('meta[name=buy]')?.content || '', PRICE = '€6', OKEY = 'planner27mine';
+const markMine = () => { try { localStorage.setItem(OKEY, '1'); } catch {} };
+const locked = () => { try { return !!BUY && !sy && !localStorage.getItem(OKEY) && !ownSaved(); } catch { return !!BUY; } };
+const buyBtn = (c = 'btn') => `<a class="${c}" href="${esc(BUY)}" target="_blank" rel="noopener">Get the planner, ${PRICE}</a>`;
+const ownBtn = (t = 'Make my own planner', c = 'btn') => locked() ? buyBtn(c) : btn('own', '', ownSaved() ? 'Back to my planner' : t, c);
 const ownSaved = () => { try { return !!JSON.parse(localStorage.getItem(KEY))?.profile?.setup; } catch { return false; } };
 
 function sampleData() {
@@ -71,5 +78,7 @@ function demoOff() {
   if (asked()) history.replaceState(null, '', location.pathname + location.hash);
   if (look) { S.profile = look; if (w && look.look?.wall === 'photo') S.wall = w; }
 }
-const demoBar = () => demo ? `<span><b>This is a sample planner</b><small>Look around and try anything. Nothing here is saved.</small></span>${btn('own', '', ownSaved() ? 'Back to my planner' : 'Make my own planner')}` : '';
-Object.assign(MA, { own() { if (ownSaved()) location.href = location.pathname; else { if (ui.study.zen) zen(false); welcome(); } }, sample() { flush(); location.href = location.pathname + '?sample'; } });
+const demoBar = () => demo ? `<span><b>This is a sample planner</b>${locked() ? btn('have', '', 'Already bought it?', 'plain') : '<small>Look around and try anything. Nothing here is saved.</small>'}</span>${ownBtn()}` : '';
+Object.assign(MA, {
+  have() { if (ui.study.zen) zen(false); open(`<div class="col"><h2>Open your planner</h2><p>Just bought it? Create your account with the key from your Gumroad receipt.</p><div>${btn('signup', '', 'Create my account')}</div><p>Already have an account?</p><div>${btn('signin', '', 'Sign in', 'btn alt')}</div><p>Have a backup file from this planner?</p><div class="row wrap"><label class="btn alt" style="cursor:pointer">Open my backup<input id="restore" class="filein" type="file" accept=".json,application/json"></label></div><p class="mute">Don't have the planner yet? <a href="${esc(BUY)}" target="_blank" rel="noopener">Get it for ${PRICE}</a></p>${closeB()}</div>`); },
+  own() { if (locked()) return A.have(); if (ownSaved()) location.href = location.pathname; else { if (ui.study.zen) zen(false); welcome(); } }, sample() { flush(); location.href = location.pathname + '?sample'; } });

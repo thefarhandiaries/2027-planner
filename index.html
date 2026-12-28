@@ -2,16 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://planner-sync.thefarhandiaries.workers.dev; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>2027 Planner</title>
-<meta name="description" content="A free 2027 planner in one cozy place: calendar, habits, goals, money, health, trips, vision board and a study room with a focus timer and music. No sign-up. Your entries stay in your browser.">
-<meta property="og:title" content="2027 Planner"><meta property="og:description" content="Your whole year in one cozy place. Free, with no sign-up."><meta property="og:type" content="website">
+<meta name="description" content="A 2027 planner in one cozy place: calendar, habits, goals, money, health, trips, vision board and a study room with a focus timer and music. Look around the sample, then make it yours.">
+<meta property="og:title" content="2027 Planner"><meta property="og:description" content="Your whole year in one cozy place, on your phone and computer."><meta property="og:type" content="website">
+<meta name="sync" content="https://planner-sync.thefarhandiaries.workers.dev">
+<meta name="buy" content="https://farhanchaudhary3.gumroad.com/l/2027-planner">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d2f6e">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Manrope:wght@400..800&display=swap">
-<link rel="stylesheet" href="planner.css?v=3">
-<link rel="stylesheet" href="looks.css?v=3">
+<link rel="stylesheet" href="planner.css?v=5">
+<link rel="stylesheet" href="looks.css?v=5">
 </head>
 <body data-scene="day">
 <div id="wall" aria-hidden="true"><canvas id="wallc"></canvas><img id="wallp" alt=""></div>
@@ -23,14 +25,15 @@
 <aside id="demo" aria-label="Sample planner"></aside>
 <div id="toast" role="status" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
-<script src="scene.js?v=3"></script>
-<script src="store.js?v=3"></script>
-<script src="pages.js?v=3"></script>
-<script src="more.js?v=3"></script>
-<script src="study.js?v=3"></script>
-<script src="rooms.js?v=3"></script>
-<script src="looks.js?v=3"></script>
-<script src="demo.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="scene.js?v=5"></script>
+<script src="store.js?v=5"></script>
+<script src="pages.js?v=5"></script>
+<script src="more.js?v=5"></script>
+<script src="study.js?v=5"></script>
+<script src="rooms.js?v=5"></script>
+<script src="looks.js?v=5"></script>
+<script src="demo.js?v=5"></script>
+<script src="sync.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
