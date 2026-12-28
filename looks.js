@@ -1,7 +1,7 @@
 // The Style page: interactive wallpapers, clock faces, fonts and the glass finish.
 // Wallpapers are drawn on one canvas behind everything. "tone" fixes light or dark text; without it the wallpaper follows the time of day.
 const WALLS = {
-  valley: { n: 'Alpine valley' }, liquid: { n: 'Liquid colour', q: .5 }, ocean: { n: 'Open sea' }, sakura: { n: 'Cherry blossom' }, koi: { n: 'Koi pond' },
+  valley: { n: 'Lighthouse bay' }, liquid: { n: 'Liquid colour', q: .5 }, ocean: { n: 'Open sea' }, sakura: { n: 'Cherry blossom' }, koi: { n: 'Koi pond' },
   aurora: { n: 'Northern lights', tone: 'night', q: .5 }, space: { n: 'Deep space', tone: 'night' }, meadow: { n: 'Fireflies', tone: 'night', q: .75 }, city: { n: 'City at night', tone: 'night' }, photo: { n: 'Your photo' }
 };
 const FONTS = {
@@ -23,7 +23,7 @@ function applyLook() {
   r.setProperty('--serif', `"${famOf(f[1])}",${f[3]}`); r.setProperty('--sans', `"${famOf(f[2])}",${o.font === 'type' ? 'monospace' : 'system-ui,sans-serif'}`); r.setProperty('--dot', o.nums === 'dot' ? 'Doto,ui-monospace,monospace' : 'var(--sans)');
   const key = [o.wall, o.move, b.scene, prof().theme, S.wall?.a || S.wall?.src?.length].join(); if (key !== wall.key) { wall.key = key; wPal = readPal(); startWall(); }
 }
-const readPal = () => { const c = getComputedStyle(document.body), o = { dark: /dusk|night/.test(document.body.dataset.scene) }; for (const k of ['s1', 's2', 's3', 'w1', 'w2', 'm1', 'm2', 'f1', 'h1', 'h2', 'h3', 'sun', 'cl', 'g1', 'g2', 'g3', 'ac']) o[k] = c.getPropertyValue('--' + k).trim() || '#888'; return o; };
+const readPal = () => { const c = getComputedStyle(document.body), o = { dark: /dusk|night/.test(document.body.dataset.scene) }; for (const k of ['s1', 's2', 's3', 'w1', 'w2', 'm1', 'm2', 'f1', 'h1', 'h2', 'h3', 'o1', 'o2', 'o3', 'sun', 'cl', 'g1', 'g2', 'g3', 'ac']) o[k] = c.getPropertyValue('--' + k).trim() || '#888'; return o; };
 
 // ---- Wallpaper drawing. Each gets (ctx, width, height, seconds, pointer, its own memory, colours). ----
 const TAU = 6.2832, rgba = (h, a) => { const n = parseInt(h.slice(1).length === 3 ? h.slice(1).replace(/./g, '$&$&') : h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
@@ -94,7 +94,7 @@ const DRAW = {
     if (m.w !== w) { m.w = w; m.b = []; for (const [k, y, c] of [[0, .42, '#4a2f69'], [1, .56, '#2d2350'], [2, .7, '#17163a']]) for (let i = -20; i < w;) { const bw = 46 + r() * 62, bh = h * (1 - y) * (.7 + r() * .75), win = []; if (k) for (let a = 9; a < bw - 12; a += 14) for (let b = 14; b < bh - 8; b += 19) win.push([a, b, r()]); m.b.push({ x: i, w: bw, h: bh, c, k, win, an: r() > .7 }); i += bw + (k === 2 ? 5 : 0); } m.b.sort((a, b) => a.k - b.k); }
     for (const b of m.b) { const Y = h - b.h; x.fillStyle = b.c; x.fillRect(b.x, Y, b.w, b.h); if (b.an) { x.fillRect(b.x + b.w / 2 - 1.5, Y - 24, 3, 24); if (Math.sin(t * 2.4 + b.x) > 0) disc(x, b.x + b.w / 2, Y - 25, 2.6, '#ff5d5d'); } for (const [a, c, z] of b.win) { const X = b.x + a, Q = Y + c, d = Math.hypot(X - p.x * w, Q - p.y * h), lit = z > .62 && Math.sin(t * .15 + z * 90) > -.5; if (d < 130 * (1 + p.tap * 2.5) || lit) { x.fillStyle = z > .8 ? '#ffd27a' : z > .4 ? '#ffe7b0' : '#9fd6ff'; x.globalAlpha = b.k === 1 ? .6 : .92; } else { x.fillStyle = '#000'; x.globalAlpha = .2; } x.fillRect(X, Q, 7, 10); } x.globalAlpha = 1; }
   },
-  valley(x, w, h, t, p, m, c) { sky(x, w, h, [c.s1, c.s2, c.s3], h * .7); disc(x, w * .8, h * .2, h * .08, c.sun); const tri = (a, b, r, k) => { x.fillStyle = k; x.beginPath(); x.moveTo(a, b); x.lineTo(a + r, h); x.lineTo(a - r, h); x.fill(); }; tri(w * .2, h * .4, w * .3, c.m1); tri(w * .85, h * .42, w * .3, c.m2); tri(w * .5, h * .16, w * .36, c.m2); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(w * .5, h * .16); x.lineTo(w * .57, h * .33); x.lineTo(w * .5, h * .29); x.lineTo(w * .43, h * .33); x.fill(); ridge(x, w, h, h * .78, h * .05, 1, c.h2); ridge(x, w, h, h * .9, h * .03, 4, c.h3); }
+  valley(x, w, h, t, p, m, c) { sky(x, w, h, [c.s1, c.s2, c.s3], h * .6); disc(x, w * .78, h * .24, h * .08, c.sun); x.fillStyle = c.o1; x.fillRect(0, h * .56, w, h); ridge(x, w, h, h * .72, h * .02, 2, c.o2); ridge(x, w, h, h * .88, h * .025, 5, c.o3); x.fillStyle = c.m2; x.beginPath(); x.ellipse(w * .5, h * .6, w * .15, h * .08, 0, Math.PI, 0); x.fill(); x.fillStyle = '#fdf6e8'; x.beginPath(); x.moveTo(w * .47, h * .54); x.lineTo(w * .48, h * .22); x.lineTo(w * .52, h * .22); x.lineTo(w * .53, h * .54); x.fill(); x.fillStyle = '#2f7f80'; x.fillRect(w * .477, h * .33, w * .046, h * .08); x.fillStyle = '#d9694f'; x.beginPath(); x.moveTo(w * .47, h * .16); x.lineTo(w * .5, h * .09); x.lineTo(w * .53, h * .16); x.fill(); x.fillStyle = '#ffd36b'; x.fillRect(w * .483, h * .16, w * .034, h * .06); }
 };
 const ptr = { x: .62, y: .4, vx: 0, vy: 0, tap: 0, n: 0, on: false, at: 0 }, wall = { key: '', raf: 0, m: {}, t0: 0, last: 0 };
 function fitWall() { const c = $('#wallc'), q = WALLS[lk().wall].q || Math.min(devicePixelRatio || 1, 1.5), w = innerWidth, h = c.clientHeight || innerHeight; if (wall.w === w && Math.abs(wall.h - h) < 130 && wall.q === q) return; Object.assign(wall, { w, h, q, m: {} }); c.width = w * q; c.height = h * q; }
