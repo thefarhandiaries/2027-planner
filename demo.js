@@ -62,7 +62,7 @@ function sampleData() {
 
 let shown = '';
 const stamp = () => JSON.stringify([prof().look, prof().study, S.wall?.src?.length]);
-function demoOn() { for (const k in S) delete S[k]; Object.assign(S, sampleData()); demo = true; waiting = false; document.body.classList.add('demo'); shown = stamp(); }
+function demoOn() { for (const k in S) delete S[k]; Object.assign(S, sampleData()); demo = true; waiting = false; Object.assign(ui.study, { id: 'p25', w: 25, b: 5, kind: 'work', left: 1500, end: 0, round: 0, t: '' }); document.body.classList.add('demo'); shown = stamp(); }
 // Leaves the sample behind. A style or study room the visitor picked while looking around comes with them.
 function demoOff() {
   const look = stamp() !== shown ? { look: prof().look, study: prof().study } : null, w = S.wall;

@@ -14,7 +14,7 @@ const sDone = () => clamp(1 - ui.study.left / (sSpan() || 1), 0, 1);
 const sMoon = () => { const f = sDone(); return `translate(${(500 + f * 270).toFixed(1)}px,${(215 - Math.sin(f * Math.PI) * 105).toFixed(1)}px)`; };
 const sFresh = () => ui.study.left === sSpan();
 // A running session survives a page reload on this device.
-const sKeep = () => { try { ui.study.end ? localStorage.setItem('planner27study', JSON.stringify(ui.study)) : localStorage.removeItem('planner27study'); } catch {} };
+const sKeep = () => { if (demo) return; try { ui.study.end ? localStorage.setItem('planner27study', JSON.stringify(ui.study)) : localStorage.removeItem('planner27study'); } catch {} };
 try { const o = JSON.parse(localStorage.getItem('planner27study')); if (o?.end > Date.now()) ui.study = { ...ui.study, ...o }; else localStorage.removeItem('planner27study'); } catch {}
 
 function sTick() {
