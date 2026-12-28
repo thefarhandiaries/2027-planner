@@ -143,15 +143,16 @@ const JD = (() => {
     photo: { rot: 1, svg: () => wrapS('M600 590C720 600 1010 590 1010 520S720 480 716 410 960 380 962 300 890 250 890 210', `${shine(890, 150, 150)}${puff(890, 196, .9)}<path d="M890 180V104" stroke="#5b4636" stroke-width="5" stroke-linecap="round"/><path class="live wave" d="M892 104Q914 94 930 106T962 106V140Q944 148 928 138T892 140Z" fill="#d9694f"/>${puff(1062, 512, .5)}${puff(660, 402, .45)}${puff(1010, 296, .4)}`) + goer(`<path d="M46-20-44-52-24-18Z" fill="#fff"/><path d="M46-20-24-18-30 10Z" fill="#dbe4f2"/><path d="M46-20-24-18-20-4Z" fill="#b9c7de"/><path d="M46-20-44-52-24-18Z" fill="none" stroke="#c5d1e4" stroke-width="1.500"/>`), n: .7 }
   };
 })();
-let jNow = '';
+let jNow = '', jAt = 0;
 function setScene(w) {
   if (w === jNow) return; jNow = w; const el = document.getElementById('scene'), d = JD[w]; el.classList.remove('lit');
   el.innerHTML = w === 'alpine' ? alpsScene() : !d ? bayScene() : d.g ? d.svg() + `<g id="climber"><g class="live bob">${d.g}</g></g></svg>` : d.svg();
+  const c = document.getElementById('climber'); c.style.transition = 'none'; climb(jAt); c.getBoundingClientRect(); c.style.transition = ''; // start in place, do not fly in from the corner
 }
 setScene('valley');
 // Moves the traveller. Things get smaller as they go away, and the place at the end lights up when every goal is done.
 function climb(p) {
-  p = Math.max(0, Math.min(1, p)); const t = document.getElementById('trail'), L = t.getTotalLength(), q = t.getPointAtLength(L * p), d = JD[jNow], k = jNow === 'alpine' ? 1 : d ? 1.28 - (1.28 - d.n) * p : .62 + (q.y - 398) / 200 * .72;
+  p = jAt = Math.max(0, Math.min(1, p)); const t = document.getElementById('trail'), L = t.getTotalLength(), q = t.getPointAtLength(L * p), d = JD[jNow], k = jNow === 'alpine' ? 1 : d ? 1.28 - (1.28 - d.n) * p : .62 + (q.y - 398) / 200 * .72;
   const a = t.getPointAtLength(Math.max(0, L * p - 6)), b = t.getPointAtLength(Math.min(L, L * p + 6)), back = b.x < a.x - 3 && jNow !== 'liquid' && p < .97; // look where you are going
   const r = d?.rot ? Math.atan2(b.y - a.y, b.x - a.x) * 57.3 : 0, fx = !d?.rot && back ? -k : k, fy = d?.rot && back ? -k : k;
   document.getElementById('climber').style.transform = `translate(${q.x}px,${q.y}px) rotate(${r.toFixed(1)}deg) scale(${fx.toFixed(3)},${fy.toFixed(3)})`; document.getElementById('scene').classList.toggle('lit', p > .995);
