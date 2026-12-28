@@ -118,7 +118,7 @@ const B = {
   },
   goals() {
     const g = list('goals');
-    return card(4, 'Your journey', `${Math.round(total() * 100)}% to the top`, (g.map(x => `<div class="goal" data-k="${x.id}"><div class="row"><b>${esc(x.t)}</b><span>${num(x.now)}/${num(x.target)}</span>${ib('step', x.id + '|-1', 'minus', 'Less')}${ib('step', x.id + '|1', 'plus', 'More')}</div><div class="bar"><i style="width:${pct(x) * 100}%"></i></div></div>`).join('') || '<p class="empty">Add a goal and your journey begins.</p>') + `<div class="push">${btn('go', 'goals', 'Open goals', 'btn alt')}</div>`);
+    return card(4, 'Your journey', `${Math.round(total() * 100)}% of the way`, (g.map(x => `<div class="goal" data-k="${x.id}"><div class="row"><b>${esc(x.t)}</b><span>${num(x.now)}/${num(x.target)}</span>${ib('step', x.id + '|-1', 'minus', 'Less')}${ib('step', x.id + '|1', 'plus', 'More')}</div><div class="bar"><i style="width:${pct(x) * 100}%"></i></div></div>`).join('') || '<p class="empty">Add a goal and your journey begins.</p>') + `<div class="push">${btn('go', 'goals', 'Open goals', 'btn alt')}</div>`);
   },
   focus() {
     const t = ui.timer, f = clamp(t.left / (t.len * 60), 0, 1), on = t.end > 0, y = 92 * (1 - f), mins = num(D(ui.day).focus);
