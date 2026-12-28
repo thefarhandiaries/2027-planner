@@ -36,7 +36,8 @@ function render() {
   if (!booted || drag || hold) return;
   look();
   into(page, (note ? `<div class="banner">${note}</div>` : safeBar()) + PG[ui.page]());
-  into($('#side'), `<div class="brand"><b>2027</b><span>${esc(prof().word || 'my year')}</span></div>${PAGES.map(([k, n, i]) => `<button class="nav" data-a="go" data-v="${k}" ${ui.page === k ? 'aria-current="page"' : ''}>${ic(i)}${n}${k === 'study' && ui.study.end ? `<span id="navt">${sClock()}</span>` : ''}</button>`).join('')}<div id="saved" class="${$('#saved')?.className || ''}">${$('#saved')?.textContent || 'Saved in this browser'}</div>${btn('backup', '', ic('save') + 'Back up', 'btn alt sideback')}<small class="sidenote">${safeText()}</small>`);
+  into($('#side'), `<div class="brand"><b>2027</b><span>${esc(prof().word || 'my year')}</span></div>${PAGES.map(([k, n, i]) => `<button class="nav" data-a="go" data-v="${k}" ${ui.page === k ? 'aria-current="page"' : ''}>${ic(i)}${n}${k === 'study' && ui.study.end ? `<span id="navt">${sClock()}</span>` : ''}</button>`).join('')}<div id="saved" class="${$('#saved')?.className || ''}">${demo ? 'Sample planner' : $('#saved')?.textContent || 'Saved in this browser'}</div>${demo ? btn('own', '', ownSaved() ? 'Back to my planner' : 'Make my own', 'btn sideback') : btn('backup', '', ic('save') + 'Back up', 'btn alt sideback') + `<small class="sidenote">${safeText()}</small>`}`);
+  into($('#demo'), demoBar());
   const tabs = ['today', 'calendar', 'goals', 'money'];
   into($('#tabs'), PAGES.filter(p => tabs.includes(p[0])).map(([k, n, i]) => `<button data-a="go" data-v="${k}" ${ui.page === k ? 'aria-current="page"' : ''}>${ic(i)}${n}</button>`).join('') + `<button data-a="more" ${tabs.includes(ui.page) ? '' : 'aria-current="page"'}>${ic('more')}More</button>`);
   climb(total()); clock(); afterDraw(); paintThumbs();
@@ -93,7 +94,7 @@ setInterval(beat, 1000);
 
 const A = {
   go, undo() { const u = undo; undo = null; gone = null; $('#toast').classList.remove('on'); u?.(); }, close() { dlg.close(); },
-  more() { open(`<div class="col"><h2>All pages</h2><div class="two">${PAGES.map(([k, n, i]) => `<button class="nav" style="background:var(--field)" data-a="go" data-v="${k}">${ic(i)}${n}</button>`).join('')}</div><div class="row">${btn('find', '', ic('search') + 'Search', 'btn alt')}${btn('backup', '', ic('save') + 'Back up')}${closeB()}</div></div>`); },
+  more() { open(`<div class="col"><h2>All pages</h2><div class="two">${PAGES.map(([k, n, i]) => `<button class="nav" style="background:var(--field)" data-a="go" data-v="${k}">${ic(i)}${n}</button>`).join('')}</div><div class="row">${btn('find', '', ic('search') + 'Search', 'btn alt')}${demo ? btn('own', '', ownSaved() ? 'Back to my planner' : 'Make my own') : btn('backup', '', ic('save') + 'Back up')}${closeB()}</div></div>`); },
   day(v) { ui.day = +v ? add(ui.day, +v) : today(); render(); }, mon(v) { ui.month = +v ? addM(ui.month, +v) : today().slice(0, 7); render(); },
   pick(v) { ui.day = v; render(); }, jump(v) { ui.day = v; ui.month = v.slice(0, 7); if (dlg.open) dlg.close(); render(); }, dot(v) { ui.day = v; render(); },
   scene(v) { put('profile', { scene: v }); }, theme(v) { put('profile', { theme: v }); }, dots(v) { ui.dots = v; render(); }, pcol(v) { ui.pcol = +v; render(); },
@@ -131,7 +132,7 @@ const A = {
   shuffle() { const o = list('vision'); setL('vision', '', o.map(x => ({ ...x, x: 3 + Math.random() * (92 - x.w), y: 4 + Math.random() * 58, r: Math.round(Math.random() * 16 - 8) }))); toast('Shuffled', () => setL('vision', '', o)); },
   find() { open(`<div class="col"><h2>Search my planner</h2><input id="find" type="search" placeholder="A plan, to-do, note or goal" aria-label="Search" autocomplete="off"><div class="stack" id="hits"></div>${closeB()}</div>`); $('#find').focus(); },
   open(v) { const [p, k] = v.split('|'); if (k) { ui.day = k; ui.month = k.slice(0, 7); } go(p); render(); },
-  async backup() { try { if (await makeBackup()) { setSafe({ at: Date.now(), n: 0, since: 0, later: 0 }); ding(); toast('Backup saved. Keep the file somewhere safe'); render(); } } catch { toast('The backup was not saved. Try again'); } },
+  async backup() { if (demo) return toast('This is the sample. Make your own planner to back it up'); try { if (await makeBackup()) { setSafe({ at: Date.now(), n: 0, since: 0, later: 0 }); ding(); toast('Backup saved. Keep the file somewhere safe'); render(); } } catch { toast('The backup was not saved. Try again'); } },
   safelater() { setSafe({ later: Date.now() + DAY }); render(); },
   wipe() { open(`<div class="col"><h2>Clear everything?</h2><p>Your goals, plans, notes and moods will be deleted. This cannot be undone.</p><div class="row wrap">${btn('wipe2', '', 'Delete it all')}${closeB()}</div></div>`); },
   async wipe2() { dlg.close(); try { await replaceAll({}); welcome(); } catch { toast('Not everything was cleared. Try again'); } go('today'); },
@@ -150,9 +151,11 @@ const Fm = {
   habit() { const t = val('new-habit'), n = list('habits').length; if (t) push('habits', '', { t, i: HIC[n % HIC.length], c: n % 6 }); },
   welcome() {
     if (obStep < 3) { A.ob(1); return false; }
+    if (demo) { if (ownSaved()) return location.reload(), false; }
     const goals = [1, 2, 3].map(i => ({ id: uid(), t: val('ob-g' + i), target: num(val('ob-n' + i)) || 100, unit: val('ob-u' + i), now: 0, by: 1 })).filter(g => g.t);
-    const habits = [1, 2, 3, 4].map((i, n) => ({ id: uid(), t: val('ob-h' + i), i: HIC[n], c: n })).filter(h => h.t);
-    put('profile', { setup: true, name: val('ob-name'), word: val('ob-word'), cur: val('ob-cur'), theme: val('ob-theme'), habits }); if (goals.length) put('goals', { list: goals });
+    const habits = [1, 2, 3, 4].map((i, n) => ({ id: uid(), t: val('ob-h' + i), i: HIC[n], c: n })).filter(h => h.t), me = { name: val('ob-name'), word: val('ob-word'), cur: val('ob-cur'), theme: val('ob-theme') };
+    if (demo) demoOff();
+    put('profile', { setup: true, ...me, habits }); if (goals.length) put('goals', { list: goals });
     dlg.close(); go('today'); confetti(); navigator.storage?.persist?.();
   }
 };
@@ -188,7 +191,7 @@ document.addEventListener('change', async e => {
   }
   if (e.target.id === 'restore') {
     const f = e.target.files[0]; e.target.value = '';
-    try { const j = JSON.parse(await f.text()); if (j.planner !== 1 || !isO(j.data)) throw 0; const old = { ...S }; try { await replaceAll(j.data); } catch (x) { await replaceAll(old); throw x; } if (!prof().setup) put('profile', { setup: true }); if (dlg.open) dlg.close(); setSafe({ at: Date.now(), n: 0, since: 0 }); render(); toast('Backup restored', () => replaceAll(old).then(render)); } catch { toast('That file is not a planner backup'); }
+    try { const j = JSON.parse(await f.text()); if (j.planner !== 1 || !isO(j.data)) throw 0; const was = demo, old = { ...S }; try { await replaceAll(j.data); } catch (x) { if (was) demoOn(); else await replaceAll(old); throw x; } if (!prof().setup) put('profile', { setup: true }); if (dlg.open) dlg.close(); setSafe({ at: Date.now(), n: 0, since: 0 }); render(); toast('Backup restored', was ? null : () => replaceAll(old).then(render)); } catch { toast('That file is not a planner backup'); }
   }
 });
 let drag;
@@ -209,7 +212,7 @@ function welcome(d = {}) {
 <section hidden><h2>Three goals to climb for</h2><p>Give each a number, so every step moves you up the mountain.</p>${[['Read more', '24', 'books'], ['Save money', '5000', 'saved'], ['Run further', '100', 'km']].map((x, i) => `<div class="g3"><input id="ob-g${i + 1}" value="${v('g' + (i + 1))}" placeholder="${x[0]}" aria-label="Goal ${i + 1}"><input id="ob-n${i + 1}" value="${v('n' + (i + 1))}" type="number" step="any" inputmode="decimal" placeholder="${x[1]}" aria-label="Target"><input id="ob-u${i + 1}" value="${v('u' + (i + 1))}" placeholder="${x[2]}" aria-label="Unit"></div>`).join('')}</section>
 <section hidden><h2>Four small daily habits</h2><p>Small enough to do on a bad day.</p>${['Morning walk', '2 litres of water', 'Read 10 pages', 'Journal for 5 minutes'].map((x, i) => `<input id="ob-h${i + 1}" value="${v('h' + (i + 1))}" placeholder="${x}" aria-label="Habit ${i + 1}">`).join('')}</section>
 <section hidden><h2>Pick your colours</h2><input type="hidden" id="ob-theme" value="${v('theme') || 'alpine'}"><div class="themes">${Object.entries(THEMES).map(([k, t]) => btn('obtheme', k, `<i style="background:linear-gradient(120deg,${t[1]},${t[2]},${t[3]})"></i>${t[0]}`, 'theme')).join('')}</div><label class="lab">Currency<select id="ob-cur">${CUR.map(c => `<option ${c === v('cur') ? 'selected' : ''}>${c}</option>`).join('')}</select></label></section>
-<div class="row" style="justify-content:space-between">${btn('ob', -1, 'Back', 'btn alt', 'id="ob-back"')}<button class="btn" id="ob-next">Next</button></div><p class="mute">Leave anything blank. You can change it all later. No sign-up: everything stays in this browser.</p><div><label class="btn alt" style="cursor:pointer">I have a backup<input id="restore" class="filein" type="file" accept=".json,application/json"></label></div></form>`;
+<div class="row" style="justify-content:space-between">${btn('ob', -1, 'Back', 'btn alt', 'id="ob-back"')}<button class="btn" id="ob-next">Next</button></div><p class="mute">Leave anything blank. You can change it all later. No sign-up: everything stays in this browser.</p><div><label class="btn alt" style="cursor:pointer">I have a backup<input id="restore" class="filein" type="file" accept=".json,application/json"></label>${demo ? btn('close', '', 'Keep looking around', 'btn alt') : ''}</div></form>`;
   if (!dlg.open) dlg.showModal(); welcomeStep();
 }
 function welcomeStep() {
@@ -217,14 +220,14 @@ function welcomeStep() {
   $('#ob-back').style.visibility = obStep ? 'visible' : 'hidden'; $('#ob-next').textContent = obStep === 3 ? 'Start my 2027' : 'Next';
   dlg.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === $('#ob-theme').value)); if (obStep < 3) dlg.querySelector('section:not([hidden]) input')?.focus();
 }
-dlg.addEventListener('cancel', e => { if (dlg.querySelector('[data-f=welcome]')) e.preventDefault(); });
+dlg.addEventListener('cancel', e => { if (dlg.querySelector('[data-f=welcome]') && !demo) e.preventDefault(); });
+dlg.addEventListener('close', () => { if (demo && booted) { dlg.innerHTML = ''; look(); } });
 
 Object.assign(A, MA); Object.assign(Fm, MF);
 const start = d => {
   d = d || {}; if (d.ui) Object.assign(ui, d.ui); look(); climb(0);
   openStore(why => {
-    booted = true; note = esc(why); lastScene = sceneNow(); go(location.hash.slice(1) || ui.page);
-    if (!prof().setup) welcome(d);
+    booted = true; note = esc(why); if (asked() || !prof().setup) demoOn(); lastScene = sceneNow(); go(location.hash.slice(1) || ui.page);
     for (const [k, v] of Object.entries(d.f || {})) { const e = document.getElementById(k); if (e && !e.value) e.value = v; }
   }).catch(() => { $('#wait').textContent = "Your saved pages couldn't be opened. Close the planner and open it again."; });
 };
