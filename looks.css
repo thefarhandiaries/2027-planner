@@ -1,7 +1,7 @@
 /* wallpaper layer */
 #wall{position:fixed;inset:0;height:100lvh;z-index:-3;display:none;pointer-events:none;overflow:hidden}#wall canvas,#wall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#wall img:not([src]){display:none}
 body:not([data-wall=""])[data-wall] #wall{display:block}body[data-wall=photo] #wallc{display:none}body[data-wall=photo] #wall::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.18)}body[data-wall=photo][data-scene=night] #wall::after{background:rgba(8,12,36,.34)}
-body:not([data-wall=""])[data-wall] #scene,body:not([data-wall=""])[data-wall]::before{display:none}body:not([data-wall=""])[data-wall] .today .top{min-height:0;padding-bottom:8px}
+body:not([data-wall=""])[data-wall]:not([data-page=today]) #scene,body:not([data-wall=""])[data-wall]::before{display:none}.pickw small{display:block;font-weight:600;font-size:12.5px;color:var(--soft)}.shine{opacity:.28;transition:opacity 1s}#scene.lit .shine{opacity:1}#scene .flame{animation:flame .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}@keyframes flame{to{transform:scaleY(1.22) scaleX(.9)}}
 body:not([data-wall=""])[data-wall] .top>div:first-child{text-shadow:0 0 22px color-mix(in oklab,var(--solid) 75%,transparent),0 0 5px color-mix(in oklab,var(--solid) 55%,transparent)}
 /* liquid glass */
 body[data-glass=liquid]{--card:rgba(255,255,255,.44);--edge:rgba(255,255,255,.62);--field:rgba(255,255,255,.46);--rim:rgba(255,255,255,.95);--rim2:rgba(255,255,255,.5);--shine:rgba(255,255,255,.5)}

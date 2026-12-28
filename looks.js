@@ -1,8 +1,8 @@
 // The Style page: interactive wallpapers, clock faces, fonts and the glass finish.
 // Wallpapers are drawn on one canvas behind everything. "tone" fixes light or dark text; without it the wallpaper follows the time of day.
-const WALLS = {
-  valley: { n: 'Lighthouse bay' }, liquid: { n: 'Liquid colour', q: .5 }, ocean: { n: 'Open sea' }, sakura: { n: 'Cherry blossom' }, koi: { n: 'Koi pond' },
-  aurora: { n: 'Northern lights', tone: 'night', q: .5 }, space: { n: 'Deep space', tone: 'night' }, meadow: { n: 'Fireflies', tone: 'night', q: .75 }, city: { n: 'City at night', tone: 'night' }, photo: { n: 'Your photo' }
+const WALLS = { // j: the goal journey on this wallpaper, g: how the Goals page says it
+  valley: { n: 'Lighthouse bay', j: 'Sail to the lighthouse', g: 'sails your boat closer to the lighthouse' }, alpine: { n: 'Alpine valley', j: 'Climb to the flag', g: 'takes you higher up the mountain' }, liquid: { n: 'Liquid colour', q: .5, j: 'Float up to the star', g: 'lifts your balloon closer to the star' }, ocean: { n: 'Open sea', j: 'Ride a whale to the island', g: 'takes your whale closer to the island' }, sakura: { n: 'Cherry blossom', j: 'Cycle to the tea house', g: 'cycles you closer to the tea house' }, koi: { n: 'Koi pond', j: 'Hop to the lotus', g: 'hops your frog closer to the lotus' },
+  aurora: { n: 'Northern lights', tone: 'night', q: .5, j: 'Sled to the cabin', g: 'pulls your sled closer to the cabin' }, space: { n: 'Deep space', tone: 'night', j: 'Fly to the pink planet', g: 'flies your rocket closer to the planet' }, meadow: { n: 'Fireflies', tone: 'night', q: .75, j: 'Walk to the campfire', g: 'walks you closer to the campfire' }, city: { n: 'City at night', tone: 'night', j: 'Ride home', g: 'rides you closer to home' }, photo: { n: 'Your photo', j: 'Fly to the flag', g: 'flies your paper plane closer to the flag' }
 };
 const FONTS = {
   classic: ['Classic', 'Fraunces', 'Manrope', 'serif'], soft: ['Soft', 'Quicksand:wght@400..700', 'Nunito:wght@400..900', 'sans-serif'], modern: ['Modern', 'Sora:wght@400..800', 'Inter:wght@400..900', 'sans-serif'], elegant: ['Elegant', 'Playfair Display:wght@400..800', 'Mulish:wght@400..900', 'serif'],
@@ -12,6 +12,7 @@ const FACES = { simple: 'Simple', buddy: 'Buddy', analog: 'Classic dial', ring: 
 const GLASS = { liquid: 'Liquid', frost: 'Frosted', solid: 'Solid' };
 IC.brush = '<path d="M20 4c-5 2-9 6-11 10l2 2c4-2 8-6 9-12ZM8.500 14.500C5.500 14.500 6 18 3.500 19c3 1.500 7.500.500 7.500-2.500"/>';
 const lk = () => { const o = { wall: 'valley', glass: 'liquid', face: 'simple', font: 'classic', nums: 'dot', move: true, ...prof().look }; if (!WALLS[o.wall] || (o.wall === 'photo' && !S.wall)) o.wall = 'valley'; if (!FACES[o.face]) o.face = 'simple'; if (!FONTS[o.font]) o.font = 'classic'; if (!GLASS[o.glass]) o.glass = 'liquid'; return o; };
+const isView = w => w === 'valley' || w === 'alpine';
 const wallTone = () => { const w = lk().wall; return w === 'photo' ? (S.wall.tone === 'day' ? 'day' : 'night') : WALLS[w].tone || ''; };
 const famOf = s => s.split(':')[0], still = matchMedia('(prefers-reduced-motion:reduce)');
 function loadFont(k) { for (const f of FONTS[k].slice(1, 3)) { const id = 'f-' + famOf(f).replace(/ /g, ''); if (k === 'classic' || document.getElementById(id)) continue; const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g, '+') + '&display=swap'; document.head.append(l); } }
@@ -19,7 +20,7 @@ function loadFont(k) { for (const f of FONTS[k].slice(1, 3)) { const id = 'f-' +
 let wPal = null;
 function applyLook() {
   const o = lk(), r = document.documentElement.style, b = document.body.dataset, f = FONTS[o.font]; loadFont(o.font);
-  b.wall = o.wall === 'valley' ? '' : o.wall; b.glass = o.glass; b.font = o.font;
+  b.wall = isView(o.wall) ? '' : o.wall; setScene(o.wall); b.glass = o.glass; b.font = o.font;
   r.setProperty('--serif', `"${famOf(f[1])}",${f[3]}`); r.setProperty('--sans', `"${famOf(f[2])}",${o.font === 'type' ? 'monospace' : 'system-ui,sans-serif'}`); r.setProperty('--dot', o.nums === 'dot' ? 'Doto,ui-monospace,monospace' : 'var(--sans)');
   const key = [o.wall, o.move, b.scene, prof().theme, S.wall?.a || S.wall?.src?.length].join(); if (key !== wall.key) { wall.key = key; wPal = readPal(); startWall(); }
 }
@@ -33,6 +34,7 @@ const disc = (x, cx, cy, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(cx, cy
 const seeded = s => () => (s = s * 16807 % 2147483647) / 2147483647, many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const ridge = (x, w, h, y, amp, k, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w + 12; i += 12) x.lineTo(i, y + Math.sin(i / w * 5 + k) * amp + Math.sin(i / w * 13 + k * 3) * amp * .4); x.lineTo(w, h); x.fill(); };
 const DRAW = {
+  alpine(x, w, h, t, p, m, c) { sky(x, w, h, [c.s1, c.s2, c.s3], h * .7); disc(x, w * .8, h * .2, h * .08, c.sun); const tri = (a, b, r, k) => { x.fillStyle = k; x.beginPath(); x.moveTo(a, b); x.lineTo(a + r, h); x.lineTo(a - r, h); x.fill(); }; tri(w * .2, h * .4, w * .3, c.m1); tri(w * .85, h * .42, w * .3, c.m2); tri(w * .5, h * .16, w * .36, c.m2); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(w * .5, h * .16); x.lineTo(w * .57, h * .33); x.lineTo(w * .5, h * .29); x.lineTo(w * .43, h * .33); x.fill(); ridge(x, w, h, h * .78, h * .05, 1, c.h2); ridge(x, w, h, h * .9, h * .03, 4, c.h3); },
   liquid(x, w, h, t, p, m, c) {
     x.fillStyle = c.dark ? '#0d1438' : '#f2f3fb'; x.fillRect(0, 0, w, h); const R = Math.max(w, h), cs = [c.ac, COL[3], COL[4], c.dark ? COL[2] : COL[0], COL[5], c.dark ? c.ac : COL[1]];
     cs.forEach((k, i) => { const a = t * (.1 + i * .018) + i * 1.9; glow(x, w * (.5 + .46 * Math.cos(a)), h * (.5 + .46 * Math.sin(a * 1.27 + i)), R * (.34 + i % 3 * .07), k, c.dark ? .5 : .62); });
@@ -99,7 +101,7 @@ const DRAW = {
 const ptr = { x: .62, y: .4, vx: 0, vy: 0, tap: 0, n: 0, on: false, at: 0 }, wall = { key: '', raf: 0, m: {}, t0: 0, last: 0 };
 function fitWall() { const c = $('#wallc'), q = WALLS[lk().wall].q || Math.min(devicePixelRatio || 1, 1.5), w = innerWidth, h = c.clientHeight || innerHeight; if (wall.w === w && Math.abs(wall.h - h) < 130 && wall.q === q) return; Object.assign(wall, { w, h, q, m: {} }); c.width = w * q; c.height = h * q; }
 function frame(now) {
-  wall.raf = 0; const o = lk(), d = DRAW[o.wall]; if (!d || o.wall === 'valley') return; const go = o.move && !still.matches;
+  wall.raf = 0; const o = lk(), d = DRAW[o.wall]; if (!d || isView(o.wall)) return; const go = o.move && !still.matches;
   if (now - wall.last >= 31 || !go) {
     wall.last = now; fitWall(); const x = $('#wallc').getContext('2d'); if (ptr.on && now - ptr.at > 5000) ptr.on = false; ptr.tap *= .93; ptr.vx *= .85; ptr.vy *= .85;
     x.setTransform(wall.q, 0, 0, wall.q, 0, 0); d(x, wall.w, wall.h, go ? (now - wall.t0) / 1000 + 5 : 8, ptr, wall.m, wPal);
@@ -108,7 +110,7 @@ function frame(now) {
 }
 function startWall() {
   cancelAnimationFrame(wall.raf); wall.raf = 0; wall.m = {}; wall.w = 0; const w = lk().wall, img = $('#wallp'); if (w === 'photo') { const u = S.wall.a ? '/_blob/' + S.wall.a : S.wall.src; if (img.getAttribute('src') !== u) img.src = u; } else img.removeAttribute('src');
-  if (w !== 'valley' && w !== 'photo') { wall.t0 = performance.now(); wall.raf = requestAnimationFrame(frame); }
+  if (!isView(w) && w !== 'photo') { wall.t0 = performance.now(); wall.raf = requestAnimationFrame(frame); }
 }
 const wake = () => { if (!document.hidden && !wall.raf && booted) wall.raf = requestAnimationFrame(frame); };
 document.addEventListener('visibilitychange', wake); addEventListener('resize', wake); still.addEventListener('change', wake);
@@ -155,7 +157,7 @@ addEventListener('load', () => { lens('side'); lens('tabs'); });
 // ---- The page ----
 PG.style = () => {
   const o = lk(), p = prof(), sc = p.scene || 'auto', pick = (a, k, on, body, c = 'pickw') => btn(a, k, body, c, `data-k="${a}-${k}" aria-pressed="${on}"`); Object.keys(FONTS).forEach(loadFont);
-  return head('Style', 'Make it feel like yours. Everything changes as you tap.') + `<div class="flex">${card(12, 'Wallpaper', o.wall === 'valley' || o.wall === 'photo' ? '' : 'it reacts to your touch', `<div class="walls">${Object.entries(WALLS).filter(([k]) => k !== 'photo').map(([k, w]) => pick('wall', k, o.wall === k, `<canvas width="300" height="190" data-w="${k}"></canvas>${w.n}`)).join('')}${S.wall ? pick('wall', 'photo', o.wall === 'photo', `<img src="${esc(S.wall.a ? '/_blob/' + S.wall.a : S.wall.src)}" alt="">Your photo`) : ''}<label class="pickw addw" data-k="addw"><span>${ic('pic')}</span>${S.wall ? 'Change photo' : 'Use my photo'}<input id="wallphoto" type="file" accept="image/*"></label></div><div class="row wrap"><p class="mute" style="flex:1 1 220px">Move your mouse or finger over the background, or tap it, and watch what happens.</p><div class="seg" role="group" aria-label="Wallpaper movement">${btn('wmove', '1', 'Moving', '', `aria-pressed="${o.move}"`)}${btn('wmove', '', 'Still', '', `aria-pressed="${!o.move}"`)}</div></div>`)}
+  return head('Style', 'Make it feel like yours. Everything changes as you tap.') + `<div class="flex">${card(12, 'Wallpaper', isView(o.wall) || o.wall === 'photo' ? '' : 'it reacts to your touch', `<div class="walls">${Object.entries(WALLS).filter(([k]) => k !== 'photo').map(([k, w]) => pick('wall', k, o.wall === k, `<canvas width="300" height="190" data-w="${k}"></canvas><span>${w.n}<small>${w.j}</small></span>`)).join('')}${S.wall ? pick('wall', 'photo', o.wall === 'photo', `<img src="${esc(S.wall.a ? '/_blob/' + S.wall.a : S.wall.src)}" alt="">Your photo`) : ''}<label class="pickw addw" data-k="addw"><span>${ic('pic')}</span>${S.wall ? 'Change photo' : 'Use my photo'}<input id="wallphoto" type="file" accept="image/*"></label></div><div class="row wrap"><p class="mute" style="flex:1 1 220px">Move your mouse or finger over the background, or tap it, and watch what happens.</p><div class="seg" role="group" aria-label="Wallpaper movement">${btn('wmove', '1', 'Moving', '', `aria-pressed="${o.move}"`)}${btn('wmove', '', 'Still', '', `aria-pressed="${!o.move}"`)}</div></div>`)}
 ${card(7, 'Clock face', 'on your Today page', `<div class="faces">${Object.entries(FACES).map(([k, n]) => pick('face', k, o.face === k, faceSvg(k, true) + n)).join('')}</div><p class="mute push">Tap the clock on Today to change what it says. Buddy watches you, and smiles more as you finish things.</p>`)}
 ${card(5, 'Glass', '', `<div class="seg" role="group" aria-label="Glass finish">${Object.entries(GLASS).map(([k, n]) => btn('glass', k, n, '', `aria-pressed="${o.glass === k}"`)).join('')}</div><p class="mute">${{ liquid: 'Clear glass with bright edges that catch the light.', frost: 'Softer, milkier glass.', solid: 'No see-through. The easiest to read, and lightest on older phones.' }[o.glass]}</p><h3>Numbers</h3><div class="seg" role="group" aria-label="Number style">${btn('nums', 'dot', 'Dotted', '', `aria-pressed="${o.nums === 'dot'}"`)}${btn('nums', 'font', 'Match my font', '', `aria-pressed="${o.nums !== 'dot'}"`)}</div><div class="big">12:45</div>`)}
 ${card(6, 'Font', '', `<div class="fonts">${Object.entries(FONTS).map(([k, f]) => pick('font', k, o.font === k, `<b style='font-family:"${famOf(f[1])}",${f[3]}'>My 2027</b><span style='font-family:"${famOf(f[2])}",sans-serif'>${f[0]}</span>`, 'pickf')).join('')}</div>`)}
